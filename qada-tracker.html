@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Qada Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFBF7;
+    --card:#FFFFFF;
+    --card-alt:#FBF0EA;
+    --ink:#4A3F3D;
+    --ink-dim:#A6968F;
+    --border:rgba(74,63,61,0.10);
+    --accent:#E8A059;
+  }
+  [data-theme="dusk"]{
+    --bg:#241B2E;
+    --card:#2E2138;
+    --card-alt:#3A2A46;
+    --ink:#F3EAF7;
+    --ink-dim:#B7A8C4;
+    --border:rgba(255,255,255,0.08);
+    --accent:#E8A059;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    background:var(--bg);
+    font-family:'Work Sans',sans-serif;
+    color:var(--ink);
+    padding:2.5rem 1.5rem 3rem;
+    min-height:100vh;
+    position:relative;
+    transition:background .3s ease, color .3s ease;
+  }
+  .app{max-width:640px;margin:0 auto;}
+
+  .top-row{display:flex;justify-content:flex-end;margin-bottom:0.5rem;}
+  .theme-btn{
+    border:0.5px solid var(--border);background:var(--card);color:var(--ink-dim);
+    border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+  }
+  .theme-btn:hover{color:var(--ink);}
+
+  header{text-align:center;margin-bottom:1.75rem;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 6px;
+  }
+  h1{
+    font-family:'Amiri',serif;font-weight:700;
+    font-size:32px;margin:0 0 4px;color:var(--ink);
+  }
+  .subtitle{font-size:14px;color:var(--ink-dim);margin:0 0 1.75rem;}
+
+  .ring-wrap{position:relative;width:168px;height:168px;margin:0 auto 1.5rem;}
+  .ring-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .ring-pct{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:var(--ink);}
+  .ring-label{font-size:11px;color:var(--ink-dim);letter-spacing:0.06em;margin-top:2px;}
+  #ringProgress{transition:stroke-dashoffset .5s ease, stroke .4s ease;}
+
+  .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;}
+  .stat-pill{
+    background:var(--card);border:0.5px solid var(--border);border-radius:999px;
+    padding:8px 16px;font-size:12px;color:var(--ink-dim);
+    display:flex;align-items:baseline;gap:6px;
+  }
+  .stat-pill b{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--ink);font-weight:500;}
+
+  .badges{display:flex;justify-content:center;gap:10px;margin-bottom:1.75rem;flex-wrap:wrap;}
+  .badge{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;}
+  .badge-dot{
+    width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--ink-dim);opacity:0.35;
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .3s, transform .3s;
+  }
+  .badge.unlocked .badge-dot{opacity:1;border-color:transparent;transform:scale(1.05);}
+  .badge-name{font-size:10px;color:var(--ink-dim);text-align:center;}
+  .badge.unlocked .badge-name{color:var(--ink);}
+
+  .focus-card{
+    border-radius:18px;padding:1.75rem 1.5rem;margin-bottom:1.75rem;
+    background:var(--card);border:0.5px solid var(--border);
+    border-left:4px solid var(--focus-color, var(--accent));
+    transition:border-color .4s ease, background .3s ease;
+  }
+  .focus-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.1rem;gap:12px;}
+  .focus-eyebrow{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin:0 0 4px;}
+  .focus-year{font-family:'Amiri',serif;font-size:30px;font-weight:700;margin:0;color:var(--ink);}
+  .focus-count{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-dim);margin-top:4px;}
+  .focus-last{font-size:11.5px;color:var(--ink-dim);margin-top:2px;}
+
+  .stepper{display:flex;align-items:center;gap:8px;}
+  .stepper button{
+    width:28px;height:28px;border-radius:50%;border:0.5px solid var(--border);
+    background:var(--card-alt);color:var(--ink);font-size:15px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    transition:background .15s;
+  }
+  .stepper button:hover{background:var(--accent);color:#fff;}
+  .stepper button:disabled{opacity:0.35;cursor:not-allowed;}
+  .stepper button:disabled:hover{background:var(--card-alt);color:var(--ink);}
+  .stepper span{font-family:'JetBrains Mono',monospace;font-size:14px;min-width:18px;text-align:center;}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:10px;margin-bottom:1.1rem;}
+  .slot{
+    width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--ink-dim);background:transparent;
+    cursor:pointer;position:relative;transition:transform .15s, background .2s, border-color .2s;
+  }
+  .slot:hover{transform:scale(1.1);}
+
+  .quick-log{
+    width:100%;border:none;border-radius:12px;padding:12px;
+    background:var(--focus-color, var(--accent));color:#fff;
+    font-family:'Work Sans',sans-serif;font-size:14px;font-weight:500;
+    cursor:pointer;margin-bottom:0.9rem;transition:opacity .15s;
+  }
+  .quick-log:hover{opacity:0.9;}
+  .quick-log:disabled{opacity:0.4;cursor:not-allowed;}
+
+  .focus-hint{font-size:12.5px;color:var(--ink-dim);margin:0;}
+
+  .timeline-label{
+    font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);
+    margin:0 0 10px 4px;
+  }
+  .year-row{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 14px;border-radius:12px;cursor:pointer;
+    border:0.5px solid transparent;transition:background .15s,border-color .15s;
+  }
+  .year-row:hover{background:var(--card-alt);}
+  .year-row.active{background:var(--card-alt);border-color:var(--border);}
+  .year-row .yr{
+    font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--ink);
+    width:42px;flex-shrink:0;
+  }
+  .bar-track{flex:1;height:6px;border-radius:999px;background:var(--card-alt);overflow:hidden;}
+  .bar-fill{height:100%;border-radius:999px;transition:width .3s;}
+  .year-row.complete .yr{color:var(--row-color,var(--accent));}
+  .check{font-size:13px;flex-shrink:0;color:var(--row-color,var(--accent));width:14px;text-align:center;}
+  .year-count{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);
+    width:44px;text-align:right;flex-shrink:0;
+  }
+
+  .note{
+    margin-top:1.75rem;text-align:center;font-size:12.5px;color:var(--ink-dim);
+    line-height:1.6;
+  }
+
+  .confetti{
+    position:fixed;top:0;left:0;width:8px;height:8px;border-radius:2px;
+    pointer-events:none;z-index:50;
+  }
+
+  .toast{
+    position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-12px);
+    background:var(--card);border:0.5px solid var(--border);
+    padding:10px 20px;border-radius:999px;font-size:13px;color:var(--ink);
+    opacity:0;transition:opacity .3s ease, transform .3s ease;
+    z-index:60;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body data-theme="light">
+<div class="app">
+
+  <div class="top-row">
+    <button class="theme-btn" id="themeToggle">Evening theme</button>
+  </div>
+
+  <header>
+    <p class="eyebrow">Qada · fasts owed</p>
+    <h1>Qada tracker</h1>
+    <p class="subtitle">2010 – 2026, one year at a time</p>
+
+    <div class="ring-wrap">
+      <svg viewBox="0 0 168 168" width="168" height="168">
+        <circle cx="84" cy="84" r="70" fill="none" stroke="var(--card-alt)" stroke-width="10"/>
+        <circle id="ringProgress" cx="84" cy="84" r="70" fill="none" stroke="var(--accent)" stroke-width="10"
+          stroke-linecap="round" transform="rotate(-90 84 84)" stroke-dasharray="440" stroke-dashoffset="440"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-label">complete</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-pill">owed <b id="statTotal">0</b></div>
+      <div class="stat-pill">done <b id="statDone">0</b></div>
+      <div class="stat-pill">remaining <b id="statRemaining">0</b></div>
+      <div class="stat-pill">days logged <b id="statDays">0</b></div>
+    </div>
+  </header>
+
+  <div class="badges" id="badges"></div>
+
+  <section class="focus-card" id="focusCard">
+    <div class="focus-head">
+      <div>
+        <p class="focus-eyebrow">Now completing</p>
+        <p class="focus-year" id="focusYear">—</p>
+        <p class="focus-count" id="focusCount">0 of 0 done</p>
+        <p class="focus-last" id="focusLast"></p>
+      </div>
+      <div class="stepper">
+        <button id="decTotal" aria-label="Decrease fasts owed this year">−</button>
+        <span id="totalVal">10</span>
+        <button id="incTotal" aria-label="Increase fasts owed this year">+</button>
+      </div>
+    </div>
+    <button class="quick-log" id="quickLog">Log today's fast</button>
+    <div class="slots" id="slots"></div>
+    <p class="focus-hint">Tap a dot to mark or unmark a fast. The button above logs the next one instantly.</p>
+  </section>
+
+  <p class="timeline-label">All years</p>
+  <div id="timeline"></div>
+
+  <p class="note">Defaults to 10 fasts per year — adjust any year above once you remember the real count. Your progress is saved automatically.</p>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const YEARS = [];
+for (let y = 2010; y <= 2026; y++) YEARS.push(y);
+const STORAGE_KEY = 'qada-tracker-state';
+const PALETTE = ['#E38AA0','#E8A059','#A98FDE','#8471C9','#E68B7B'];
+const MILESTONES = [
+  { count: 10, label: 'Bronze', color: '#E8A059' },
+  { count: 50, label: 'Silver', color: '#A98FDE' },
+  { count: 100, label: 'Gold', color: '#E38AA0' },
+  { count: 170, label: 'Diamond', color: '#8471C9' }
+];
+let state = null;
+
+function colorFor(y){
+  return PALETTE[YEARS.indexOf(y) % PALETTE.length];
+}
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function defaultState(){
+  const years = {};
+  YEARS.forEach(y => { years[y] = { total: 10, completed: Array(10).fill(null) }; });
+  return { years, focusYear: YEARS[0], theme: 'light' };
+}
+
+function migrate(parsed){
+  YEARS.forEach(y => {
+    if(!parsed.years[y]) parsed.years[y] = { total: 10, completed: Array(10).fill(null) };
+    parsed.years[y].completed = parsed.years[y].completed.map(v => {
+      if (v === true) return todayStr();
+      if (v === false || v === undefined) return null;
+      return v;
+    });
+  });
+  if (!parsed.focusYear) parsed.focusYear = YEARS[0];
+  if (!parsed.theme) parsed.theme = 'light';
+  return parsed;
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY);
+    if (res && res.value){
+      state = migrate(JSON.parse(res.value));
+      return;
+    }
+  }catch(e){}
+  state = defaultState();
+}
+
+async function saveState(){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function yearStats(y){
+  const yr = state.years[y];
+  const done = yr.completed.filter(v => v !== null).length;
+  return { total: yr.total, done, remaining: yr.total - done, pct: yr.total ? Math.round(done/yr.total*100) : 0 };
+}
+
+function overallStats(){
+  let total = 0, done = 0;
+  const dateSet = new Set();
+  YEARS.forEach(y => {
+    const s = yearStats(y);
+    total += s.total; done += s.done;
+    state.years[y].completed.forEach(v => { if (v) dateSet.add(v); });
+  });
+  return { total, done, remaining: total-done, pct: total ? Math.round(done/total*100) : 0, days: dateSet.size };
+}
+
+function pickFocusIfNeeded(){
+  const cur = yearStats(state.focusYear);
+  if (cur.remaining > 0) return;
+  const next = YEARS.find(y => yearStats(y).remaining > 0);
+  if (next) state.focusYear = next;
+}
+
+function formatDate(iso){
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function renderHeader(){
+  const o = overallStats();
+  const circumference = 440;
+  const offset = circumference - (circumference * o.pct/100);
+  const ring = document.getElementById('ringProgress');
+  ring.style.strokeDashoffset = offset;
+  ring.setAttribute('stroke', colorFor(state.focusYear));
+  document.getElementById('ringPct').textContent = o.pct + '%';
+  document.getElementById('statTotal').textContent = o.total;
+  document.getElementById('statDone').textContent = o.done;
+  document.getElementById('statRemaining').textContent = o.remaining;
+  document.getElementById('statDays').textContent = o.days;
+}
+
+function renderBadges(){
+  const o = overallStats();
+  const el = document.getElementById('badges');
+  el.innerHTML = '';
+  MILESTONES.forEach(m => {
+    const unlocked = o.done >= m.count;
+    const b = document.createElement('div');
+    b.className = 'badge' + (unlocked ? ' unlocked' : '');
+    const dot = document.createElement('div');
+    dot.className = 'badge-dot';
+    if (unlocked){ dot.style.background = m.color; dot.style.borderColor = m.color; }
+    const name = document.createElement('div');
+    name.className = 'badge-name';
+    name.textContent = m.label;
+    b.appendChild(dot);
+    b.appendChild(name);
+    el.appendChild(b);
+  });
+}
+
+function renderFocus(){
+  const y = state.focusYear;
+  const s = yearStats(y);
+  const c = colorFor(y);
+  document.getElementById('focusCard').style.setProperty('--focus-color', c);
+  document.getElementById('focusYear').textContent = y;
+  document.getElementById('focusYear').style.color = c;
+  document.getElementById('focusCount').textContent = s.done + ' of ' + s.total + ' done';
+
+  const dates = state.years[y].completed.filter(Boolean).sort();
+  const last = dates[dates.length-1];
+  document.getElementById('focusLast').textContent = last ? 'Last logged ' + formatDate(last) : '';
+
+  document.getElementById('totalVal').textContent = s.total;
+  document.getElementById('decTotal').disabled = s.total <= s.done || s.total <= 0;
+  document.getElementById('incTotal').disabled = s.total >= 40;
+  document.getElementById('quickLog').disabled = s.remaining <= 0;
+
+  const slotsEl = document.getElementById('slots');
+  slotsEl.innerHTML = '';
+  state.years[y].completed.forEach((val, i) => {
+    const done = !!val;
+    const d = document.createElement('div');
+    d.className = 'slot';
+    d.style.borderColor = done ? c : 'var(--ink-dim)';
+    d.style.background = done ? c : 'transparent';
+    d.setAttribute('role','button');
+    d.setAttribute('aria-label', 'Fast ' + (i+1) + (done ? ', completed' : ', remaining'));
+    d.addEventListener('click', (e) => toggleSlot(y, i, e));
+    slotsEl.appendChild(d);
+  });
+}
+
+function renderTimeline(){
+  const el = document.getElementById('timeline');
+  el.innerHTML = '';
+  YEARS.forEach(y => {
+    const s = yearStats(y);
+    const c = colorFor(y);
+    const row = document.createElement('div');
+    row.className = 'year-row' + (y === state.focusYear ? ' active' : '') + (s.remaining === 0 ? ' complete' : '');
+    row.style.setProperty('--row-color', c);
+    row.innerHTML =
+      '<span class="yr">' + y + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + s.pct + '%;background:' + c + '"></div></div>' +
+      '<span class="check">' + (s.remaining === 0 ? '\u2713' : '') + '</span>' +
+      '<span class="year-count">' + s.done + '/' + s.total + '</span>';
+    row.addEventListener('click', () => { state.focusYear = y; renderAll(); saveState(); });
+    el.appendChild(row);
+  });
+}
+
+function renderAll(){
+  renderHeader();
+  renderBadges();
+  renderFocus();
+  renderTimeline();
+}
+
+function burst(x, y, color){
+  const count = 12;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.background = color;
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    const angle = (Math.PI * 2 * i) / count + Math.random()*0.4;
+    const dist = 40 + Math.random()*40;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    p.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.4)', opacity: 0 }
+    ], { duration: 550, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 560);
+  }
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function checkMilestones(prevDone, newDone, prevYearComplete, y){
+  const hit = MILESTONES.find(m => prevDone < m.count && newDone >= m.count);
+  if (hit){
+    showToast(hit.label + ' badge unlocked — ' + hit.count + ' fasts complete.');
+    return;
+  }
+  const s = yearStats(y);
+  if (!prevYearComplete && s.remaining === 0){
+    showToast(y + ' fully made up.');
+  }
+}
+
+function logSlot(y, i, evt){
+  const yr = state.years[y];
+  const wasComplete = yearStats(y).remaining === 0;
+  const prevOverallDone = overallStats().done;
+  const turningOn = !yr.completed[i];
+  yr.completed[i] = turningOn ? todayStr() : null;
+
+  if (turningOn){
+    let x, yy;
+    if (evt){ const rect = evt.target.getBoundingClientRect(); x = rect.left + rect.width/2; yy = rect.top + rect.height/2; }
+    else { const rect = document.getElementById('quickLog').getBoundingClientRect(); x = rect.left + rect.width/2; yy = rect.top + rect.height/2; }
+    burst(x, yy, colorFor(y));
+    const newOverallDone = overallStats().done;
+    checkMilestones(prevOverallDone, newOverallDone, wasComplete, y);
+  }
+
+  pickFocusIfNeeded();
+  renderAll();
+  saveState();
+}
+
+function toggleSlot(y, i, evt){ logSlot(y, i, evt); }
+
+document.getElementById('quickLog').addEventListener('click', () => {
+  const y = state.focusYear;
+  const idx = state.years[y].completed.findIndex(v => v === null);
+  if (idx === -1) return;
+  logSlot(y, idx, null);
+});
+
+document.getElementById('decTotal').addEventListener('click', () => {
+  const yr = state.years[state.focusYear];
+  const done = yr.completed.filter(Boolean).length;
+  if (yr.total > done){
+    yr.total -= 1;
+    yr.completed.pop();
+    renderAll();
+    saveState();
+  }
+});
+document.getElementById('incTotal').addEventListener('click', () => {
+  const yr = state.years[state.focusYear];
+  if (yr.total < 40){
+    yr.total += 1;
+    yr.completed.push(null);
+    renderAll();
+    saveState();
+  }
+});
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  state.theme = state.theme === 'light' ? 'dusk' : 'light';
+  applyTheme();
+  saveState();
+});
+
+function applyTheme(){
+  document.body.setAttribute('data-theme', state.theme);
+  document.getElementById('themeToggle').textContent = state.theme === 'light' ? 'Evening theme' : 'Day theme';
+}
+
+(async function init(){
+  await loadState();
+  pickFocusIfNeeded();
+  applyTheme();
+  renderAll();
+})();
+</script>
+</body>
+</html>
